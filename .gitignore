@@ -4,3 +4,8 @@ __pycache__/
 venv/
 .env
 *.log
+airflow/.env
+airflow/datashield.env
+airflow/logs/
+airflow/config/n
+airflow/config/
