@@ -51,6 +51,25 @@ The pipeline automatically performs:
 
 This reduces manual execution and makes the data pipeline easier to run.
 
+## Pipeline Monitoring & Troubleshooting
+
+DataShield pipelines are monitored using Apache Airflow's DAG Run and Task Instance views.
+
+### Monitoring
+- Track DAG run status (Success, Failed).
+- Monitor task execution and duration.
+- Inspect task logs, task metadata, and audit logs.
+
+### Failure Investigation
+During monitoring, a task was observed remaining in the queued state for longer than the configured 600-second threshold. Airflow rescheduled the task multiple times and eventually marked it as failed after exceeding the allowed re-queue attempts.
+
+**Root cause:** Worker availability or task queue execution issue. The task was not picked up in time.
+
+**Troubleshooting:** Investigated the task's logs, metadata, and audit logs using the Airflow UI.
+
+### Pipeline Reliability
+Successful DAG runs were verified by checking task status and confirming the data was loaded into MySQL.
+
 ## Project Architecture
 
 1. **Data Ingestion:** Download CISA KEV vulnerability data.
