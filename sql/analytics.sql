@@ -26,3 +26,22 @@ LIMIT 10;
 SELECT COUNT(*) AS ransomware_vulnerabilities
 FROM vulnerabilities
 WHERE knownRansomwareCampaignUse = 'Known';
+SELECT
+vendorProject,
+COUNT(*) AS total_vulnerabilities
+FROM vulnerabilities
+GROUP BY vendorProject
+ORDER BY total_vulnerabilities DESC
+LIMIT 10;
+SELECT
+YEAR(dateAdded) AS added_year,
+COUNT(*) AS total_vulnerabilities
+FROM vulnerabilities
+GROUP BY YEAR(dateAdded)
+ORDER BY added_year;
+SELECT
+knownRansomwareCampaignUse,
+COUNT(*) AS total_vulnerabilities
+FROM vulnerabilities
+GROUP BY knownRansomwareCampaignUse
+ORDER BY total_vulnerabilities DESC;
