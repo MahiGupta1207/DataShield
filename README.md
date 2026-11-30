@@ -1,104 +1,115 @@
 # DataShield — Cybersecurity Data Engineering Pipeline
 
-DataShield is an end-to-end Data Engineering project that collects, cleans, validates, stores, and analyzes cybersecurity vulnerability data using the CISA Known Exploited Vulnerabilities (KEV) Catalog.
+DataShield is an end-to-end Data Engineering project that ingests cybersecurity vulnerability data from the **CISA Known Exploited Vulnerabilities (KEV) Catalog**, processes and validates it, stores it in MySQL, and automates pipeline execution using Apache Airflow.
 
-## Project Objectives
+The project demonstrates core Data Engineering concepts including ETL pipelines, data quality checks, incremental database loading, logging, error handling, workflow orchestration, and SQL analytics.
 
-- Automate cybersecurity dataset ingestion.
-- Perform data cleaning and validation.
-- Implement reusable data quality checks.
-- Store structured data in MySQL.
-- Perform SQL-based cybersecurity analytics.
-- Build a reliable and reusable data pipeline.
+## Project Overview
+
+DataShield transforms publicly available vulnerability data into a structured dataset that can be used for cybersecurity analysis.
+
+### Key Features
+
+- Automated ingestion of the latest CISA KEV dataset
+- Data cleaning and preprocessing using Pandas
+- Data validation and quality checks
+- Duplicate CVE detection and validation
+- Date validation and missing-value handling
+- Incremental loading into MySQL
+- Logging and error handling
+- Automated pipeline execution
+- Apache Airflow orchestration with retries and execution timeouts
+- SQL analytics, views, and stored procedures
+
+## Architecture
+
+```text
+             CISA KEV Catalog
+                    |
+                    v
+             Data Ingestion
+             (ingest_data.py)
+                    |
+                    v
+          Data Cleaning & Validation
+             (validate_data.py)
+                    |
+                    v
+            Data Quality Checks
+            (quality_checks.py)
+                    |
+                    v
+             Cleaned CSV Dataset
+                    |
+                    v
+          Incremental MySQL Loading
+            (load_to_mysql.py)
+                    |
+                    v
+              MySQL Database
+                    |
+                    v
+              SQL Analytics
+
+
+        Apache Airflow Orchestration
+                    |
+                    v
+            run_pipeline.py
+                    |
+        Executes pipeline stages
+```
+
+## Pipeline Workflow
+
+1. **Ingestion:** Download the latest vulnerability dataset from the CISA KEV repository.
+2. **Exploration:** Inspect the dataset structure, columns, and data types.
+3. **Cleaning:** Handle missing values and convert date columns.
+4. **Validation:** Check required columns, CVE formats, duplicate records, and date logic.
+5. **Data Quality:** Run reusable quality checks and stop processing if checks fail.
+6. **Storage:** Load cleaned records into MySQL using incremental loading logic.
+7. **Logging:** Record pipeline execution, successful stages, and failures.
+8. **Orchestration:** Execute the pipeline through Apache Airflow.
 
 ## Technology Stack
 
-- **Programming:** Python
-- **Data Processing:** Pandas
-- **Database:** MySQL
-- **Query Language:** SQL
-- **Database Connectivity:** MySQL Connector
-- **Environment Management:** python-dotenv
-- **Logging:** Python Logging
-- **Version Control:** Git and GitHub
-
-## Pipeline Execution
-
-DataShield includes an automated pipeline runner that executes the complete workflow sequentially.
-
-Run the following command from the project root:
-
-```bash
-python src/run_pipeline.py
-```
-## Logging and Error Handling
-
-DataShield uses Python's logging module to maintain pipeline execution records.
-
-- Logs pipeline start and completion.
-- Records successful execution of individual stages.
-- Captures errors when a script fails.
-- Stops execution when a pipeline stage encounters an error.
-
-Logs are stored in `logs/pipeline.log`.
-
-The pipeline automatically performs:
-
-1. Downloads the latest CISA KEV dataset.
-2. Cleans and validates vulnerability records.
-3. Loads processed data into the MySQL database.
-4. Displays execution status for each stage.
-
-This reduces manual execution and makes the data pipeline easier to run.
-
-## Pipeline Monitoring & Troubleshooting
-
-DataShield pipelines are monitored using Apache Airflow's DAG Run and Task Instance views.
-
-### Monitoring
-- Track DAG run status (Success, Failed).
-- Monitor task execution and duration.
-- Inspect task logs, task metadata, and audit logs.
-
-### Failure Investigation
-During monitoring, a task was observed remaining in the queued state for longer than the configured 600-second threshold. Airflow rescheduled the task multiple times and eventually marked it as failed after exceeding the allowed re-queue attempts.
-
-**Root cause:** Worker availability or task queue execution issue. The task was not picked up in time.
-
-**Troubleshooting:** Investigated the task's logs, metadata, and audit logs using the Airflow UI.
-
-### Pipeline Reliability
-Successful DAG runs were verified by checking task status and confirming the data was loaded into MySQL.
-
-## Project Architecture
-
-1. **Data Ingestion:** Download CISA KEV vulnerability data.
-2. **Data Exploration:** Inspect dataset structure and data types.
-3. **Data Cleaning:** Handle missing values and convert date columns.
-4. **Data Validation:** Check required columns, duplicate CVEs, CVE formats, and date logic.
-5. **Data Quality:** Implement reusable validation functions.
-6. **Data Storage:** Load cleaned records into MySQL.
-7. **SQL Analytics:** Analyze vendors, products, ransomware associations, and vulnerability trends.
-8. **Pipeline Automation:** Execute ingestion, validation, cleaning, and MySQL loading sequentially using a single Python script.
-- Logging and Monitoring: Tracks pipeline execution, successful stages, and errors using Python logging.
-- Error Handling: Detects failed tasks and stops pipeline execution to prevent incomplete processing.
+| Technology | Purpose |
+|---|---|
+| Python | Pipeline development |
+| Pandas | Data processing and cleaning |
+| MySQL | Structured data storage |
+| SQL | Data analysis and querying |
+| MySQL Connector | Python–MySQL connectivity |
+| Apache Airflow | Workflow orchestration |
+| Docker | Containerized Airflow environment |
+| Python Logging | Pipeline logs and error tracking |
+| python-dotenv | Environment variable management |
+| Git & GitHub | Version control |
 
 ## Project Structure
 
 ```text
 DataShield/
+├── airflow/
+│   ├── dags/
+│   │   ├── datashield_real_pipeline.py
+│   │   ├── hello_datashield.py
+│   │   ├── xcom_datashield.py
+│   │   └── retry_datashield.py
+│   └── docker-compose.yaml
 ├── data/
 │   ├── raw/
 │   └── processed/
 ├── notebooks/
 ├── src/
+│   ├── ingest_data.py
 │   ├── inspect_data.py
 │   ├── validate_data.py
 │   ├── quality_checks.py
-│   ├── ingest_data.py
-│   ├── data_utils.py
+│   ├── test_quality_checks.py
 │   ├── mysql_connection.py
-│   └── load_to_mysql.py
+│   ├── load_to_mysql.py
+│   └── run_pipeline.py
 ├── sql/
 │   ├── analytics.sql
 │   └── views_procedures.sql
@@ -109,44 +120,158 @@ DataShield/
 └── README.md
 ```
 
+## Running the Pipeline
+
+### Prerequisites
+
+- Python
+- MySQL Server
+- Git
+- Docker Desktop (for Airflow orchestration)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/MahiGupta1207/DataShield.git
+cd DataShield
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+
+Create a local `.env` file using `.env.example` as the template.
+
+Add your own database connection credentials and configuration. Do not commit your `.env` file.
+
+### 5. Run the complete pipeline
+
+From the project root:
+
+```bash
+python src/run_pipeline.py
+```
+
+The pipeline executes ingestion, validation, quality checks, and MySQL loading sequentially.
+
+## Data Quality
+
+DataShield implements reusable data quality checks to help prevent invalid data from reaching the database.
+
+Checks include:
+
+- Required column validation
+- Missing-value checks
+- Duplicate CVE detection
+- CVE ID format validation
+- Date validation
+- Date logic validation
+
+If data quality checks fail, the pipeline stops instead of continuing with invalid data.
+
+## Database & Incremental Loading
+
+Processed vulnerability records are stored in MySQL.
+
+The loading process uses the CVE ID as a unique key and supports incremental updates, allowing existing records to be updated and new records to be inserted without blindly duplicating data.
+
+## Airflow Orchestration
+
+DataShield's pipeline is orchestrated using Apache Airflow.
+
+The Airflow DAG includes:
+
+- Scheduled pipeline execution
+- Task monitoring through the Airflow UI
+- Task retries
+- Retry delays
+- Execution timeouts
+- Task logs for troubleshooting
+
+The DAG is configured for daily execution at **00:30 UTC (06:00 IST)**.
+
+The pipeline can also be triggered manually through the Airflow UI.
+
+## Logging & Error Handling
+
+Python logging is used to track pipeline execution.
+
+The pipeline records:
+
+- Pipeline start and completion
+- Individual script execution
+- Successful pipeline stages
+- Errors and failures
+- Execution timeouts
+
+Logs are written to `logs/pipeline.log`.
+
+The pipeline stops when a stage fails, preventing subsequent stages from executing after an error.
+
 ## SQL Analytics
 
+SQL queries are used to explore and analyze vulnerability data, including:
+
 - Total vulnerability counts
-- Top vulnerable vendors and products
-- Ransomware-related vulnerability analysis
+- Vulnerabilities by vendor and product
+- Ransomware-associated vulnerabilities
 - Year-wise vulnerability trends
-- SQL views and stored procedures
-- Ranking using SQL window functions
+- Ranking and aggregation using SQL window functions
+- Views and stored procedures
 
-## Dataset Source
+## Dataset
 
-CISA Known Exploited Vulnerabilities Catalog:
+**Source:** [CISA Known Exploited Vulnerabilities Catalog](https://github.com/cisagov/kev-data)
 
-https://github.com/cisagov/kev-data
-
-The project uses publicly available cybersecurity vulnerability metadata.
+The dataset contains publicly available information about vulnerabilities known to have been exploited in the wild.
 
 ## Security
 
-Database credentials are stored in a local `.env` file and excluded from Git using `.gitignore`. A `.env.example` template is provided without real credentials.
-
-## Future Enhancements
-
-- Apache Airflow pipeline orchestration
-- Advanced monitoring and logging
-- Automated data quality reporting
-- Data visualization dashboards
+- Database credentials are stored locally in `.env`.
+- `.env` is excluded from Git using `.gitignore`.
+- `.env.example` provides a configuration template without real credentials.
+- Credentials and other secrets should never be committed to the repository.
 
 ## Project Status
 
-Implemented:
-- Automated data ingestion
-- Data cleaning and validation
-- Reusable data quality checks
-- MySQL database integration
-- SQL analytics, views, and stored procedures
-- Automated pipeline execution
+| Component | Status |
+|---|---|
+| Data ingestion | Completed |
+| Data cleaning | Completed |
+| Data validation | Completed |
+| Reusable data quality checks | Completed |
+| MySQL integration | Completed |
+| Incremental loading | Completed |
+| SQL analytics | Completed |
+| Logging and error handling | Completed |
+| Pipeline automation | Completed |
+| Airflow orchestration | Implemented and tested |
 
-## License and Attribution
+## Future Improvements
 
-Dataset source: CISA KEV Catalog. Refer to the official repository for its licensing and attribution information.
+- Data visualization dashboard
+- Advanced monitoring and alerting
+- Expanded automated testing
+- Cloud deployment
+
+## License & Attribution
+
+Data source: [CISA KEV Catalog](https://github.com/cisagov/kev-data).
+
+Refer to the source repository for dataset licensing information.
