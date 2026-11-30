@@ -36,3 +36,4 @@ if __name__ == "__main__":
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         print("\nDataShield pipeline failed!")
         logging.error("DataShield pipeline failed!")
+        sys.exit(1)
